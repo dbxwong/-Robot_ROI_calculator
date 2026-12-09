@@ -106,6 +106,6 @@ A one-off rollout carries a team for one year. Sustaining it needs rollouts acro
 - It does not prove a team is viable on one deal. Gross margin covers the team only if the sales volume repeats each year.
 - It does not transfer Unitree margins to other robot makers. Treat them as the only public benchmark, not as a typical case.
 
-## The figures come from the EDB slides and one public prospectus
+## The figures come from the source slides and one public prospectus
 
-The source is the EDB slide set supplied with this repo: Part 2 conversion insights, the Unitree case study, Part 3 recommendations, the annex with both formulas and the worked arithmetic, and the six-stage gate. Unitree figures are from its STAR Market prospectus via the slides. TBE per head is reported EDB GV company data.
+The source is the slide set supplied with this repo: Part 2 conversion insights, the Unitree case study, Part 3 recommendations, the annex with both formulas and the worked arithmetic, and the six-stage gate. Unitree figures are from its STAR Market prospectus via the slides. TBE per head is reported company data.

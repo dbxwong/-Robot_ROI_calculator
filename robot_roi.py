@@ -7,7 +7,7 @@ Two questions, two models. Nothing else is in this file.
 2. Team viability: can robot sales carry a Singapore team?
    Compare yearly team cost with profit per robot sold.
 
-Formulas and worked numbers come from the EDB slides supplied with
+Formulas and worked numbers come from the source slides supplied with
 this repo (see README.md, Sources). All money is SGD unless stated.
 """
 from __future__ import annotations
