@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot ROI Calculator - Embodied AI</title>
+<style>
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;color:#14213d;line-height:1.5}
+  h1{font-size:1.5rem} h2{font-size:1.15rem;margin-top:2rem}
+  label{display:block;margin:.5rem 0;font-size:.95rem}
+  input{width:9rem;padding:.3rem;margin-left:.5rem}
+  .out{background:#eef3fa;padding:1rem;border-radius:8px;margin-top:1rem}
+  .verdict{font-weight:700} .note{font-size:.9rem;color:#444}
+  table{border-collapse:collapse} td,th{border:1px solid #ccc;padding:.35rem .6rem;text-align:right}
+  td:first-child,th:first-child{text-align:left}
+</style>
+</head>
+<body>
+<h1>Robot ROI Calculator - Embodied AI</h1>
+<p>Two questions. <b>Does the system integrator pay for itself?</b> And <b>can robot sales carry a Singapore team?</b> Change any input; the answers update. All figures are illustrative until measured on a real deployment.</p>
+
+<h2>1. Does the EAI-SI pay for itself?</h2>
+<p class="note">Q = R × H × D × U × A × S. Cost per completed task = yearly cost ÷ Q. The SI pays for itself only if cost per task falls.</p>
+<label>Tasks per hour (R) <input id="R" type="number" value="30" step="1"></label>
+<label>Hours per day (H) <input id="H" type="number" value="16" step="1"></label>
+<label>Days per year (D) <input id="D" type="number" value="300" step="1"></label>
+<label>Yearly cost, robot maker only (S$) <input id="costBase" type="number" value="210000" step="1000"></label>
+<label>Yearly cost, with EAI-SI (S$) <input id="costSI" type="number" value="270000" step="1000"></label>
+<table>
+<tr><th></th><th>Robot maker only</th><th>With EAI-SI</th></tr>
+<tr><td>Share of shift working (U)</td><td><input id="Ubase" type="number" value="0.70" step="0.01" min="0" max="1"></td><td><input id="USI" type="number" value="0.80" step="0.01" min="0" max="1"></td></tr>
+<tr><td>Share of time running without faults (A)</td><td><input id="Abase" type="number" value="0.85" step="0.01" min="0" max="1"></td><td><input id="ASI" type="number" value="0.93" step="0.01" min="0" max="1"></td></tr>
+<tr><td>Share of tasks done right first time (S)</td><td><input id="Sbase" type="number" value="0.80" step="0.01" min="0" max="1"></td><td><input id="SSI" type="number" value="0.93" step="0.01" min="0" max="1"></td></tr>
+</table>
+<div class="out" id="deployOut"></div>
+
+<h2>2. Can robot sales carry a Singapore team?</h2>
+<p class="note">Robots needed a year = team cost ÷ profit per robot. Team cost = headcount × total business expenditure (TBE) per head.</p>
+<label>Headcount <input id="headcount" type="number" value="10" step="1"></label>
+<label>TBE per head (S$/year) <input id="tbe" type="number" value="190000" step="1000"></label>
+<label>Price per robot (S$) <input id="price" type="number" value="30169" step="100"></label>
+<label>Gross margin <input id="gross" type="number" value="0.6027" step="0.01" min="0" max="1"></label>
+<label>Net margin <input id="net" type="number" value="0.35" step="0.01" min="0" max="1"></label>
+<div class="out" id="teamOut"></div>
+
+<h2>3. Does pooled volume clear the bar?</h2>
+<label>Group sites <input id="sites" type="number" value="30" step="1"></label>
+<label>Robots per site <input id="perSite" type="number" value="4" step="1"></label>
+<div class="out" id="volOut"></div>
+
+<p class="note">Defaults are the slide example: Field AI cost level (S$190k TBE), Unitree 2025 price and margins. Unitree sold over 5,500 humanoids, so S$30,169 is at most the price per robot, and the robots-needed figures are at least what is needed. Measure the baseline before the first SI-led trial, or the uplift cannot be proved.</p>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("en-SG", {maximumFractionDigits: 0});
+const money = n => "S$" + n.toLocaleString("en-SG", {maximumFractionDigits: 2});
+function tasks(U, A, S) {
+  return +$("R").value * +$("H").value * +$("D").value * U * A * S;
+}
+function calc() {
+  const qBase = tasks(+$("Ubase").value, +$("Abase").value, +$("Sbase").value);
+  const qSI = tasks(+$("USI").value, +$("ASI").value, +$("SSI").value);
+  const cBase = +$("costBase").value / qBase, cSI = +$("costSI").value / qSI;
+  const beTasks = +$("costSI").value / cBase, beUplift = beTasks / qBase - 1;
+  $("deployOut").innerHTML =
+    `Tasks a year: <b>${fmt(qBase)}</b> without SI, <b>${fmt(qSI)}</b> with SI (uplift ${((qSI/qBase-1)*100).toFixed(1)}%).<br>` +
+    `Cost per completed task: <b>${money(cBase)}</b> without SI, <b>${money(cSI)}</b> with SI.<br>` +
+    `Break-even: <b>${fmt(beTasks)}</b> tasks (${(beUplift*100).toFixed(1)}% uplift).<br>` +
+    `<span class="verdict">${cSI < cBase ? "The SI pays for itself on these inputs." : "The SI does not pay for itself on these inputs."}</span>`;
+  const team = +$("headcount").value * +$("tbe").value;
+  const grossRobots = Math.ceil(team / (+$("price").value * +$("gross").value));
+  const netRobots = Math.ceil(team / (+$("price").value * +$("net").value));
+  $("teamOut").innerHTML =
+    `Team cost: <b>${money(team)}</b> a year.<br>` +
+    `Robots a year: <b>${grossRobots}</b> on gross margin (go/no-go), <b>${netRobots}</b> on net margin (long-term viability).`;
+  const total = +$("sites").value * +$("perSite").value;
+  // Bars follow the team in section 2, not a fixed 10-person team.
+  // 358 is the net bar at the highest reported cost level (Sharpa, 10 people).
+  const netAll = Math.ceil(10 * 378000 / (+$("price").value * +$("net").value));
+  $("volOut").innerHTML =
+    `<b>${total}</b> robots, against this team's bars: ` +
+    `go/no-go (${grossRobots}+): <b>${total >= grossRobots}</b>. ` +
+    `Long-term (${netRobots}+): <b>${total >= netRobots}</b>. ` +
+    `Long-term at all cost levels (${netAll}+): <b>${total >= netAll}</b>.`;
+}
+document.querySelectorAll("input").forEach(el => el.addEventListener("input", calc));
+calc();
+</script>
+</body>
+</html>
